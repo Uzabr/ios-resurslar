@@ -20,7 +20,7 @@ if [ ! -d .git ]; then
 fi
 
 git add -A
-git commit -m "Обновление сайта резурсов" || echo "Изменений нет."
+git commit -m "Обновление сайта ресурсов" || echo "Изменений нет."
 git push -u origin main
 
 echo

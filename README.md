@@ -1,6 +1,6 @@
 # iOS kursi — resurslar sayti
 
-Kursning 571 ta o'quv resursi: 36 hafta, 108 ta dars.
+Кursning 571 ta o'quv resursi: 36 hafta, 108 ta dars.
 Sayt to'liq statik — server, ma'lumotlar bazasi va internet aloqasi talab qilinmaydi.
 
 ---
@@ -19,9 +19,25 @@ Sayt to'liq statik — server, ma'lumotlar bazasi va internet aloqasi talab qili
 | `markaz.html` | Руководству: платные подписки и книги |
 | `assets/` | Общие стили и скрипт (грузятся один раз на весь сайт) |
 | `data/qidiruv.js` | Индекс поиска |
+| `.nojekyll` | Обязателен для GitHub Pages, не удалять |
 
-45 страниц, в среднем 15 КБ. Самая тяжёлая — 29 КБ.
+45 страниц, в среднем 18 КБ. Самая тяжёлая — 35 КБ.
 Поиск подгружает 184 КБ, но только когда студент открывает страницу поиска.
+
+---
+
+## Оформление
+
+Стиль следует Apple: типографика по Human Interface Guidelines, палитра apple.com,
+светлая и тёмная темы переключаются автоматически по настройке устройства.
+
+**Шрифт не скачивается.** SF Pro нельзя раздавать как веб-шрифт — лицензия Apple
+разрешает его только для макетов интерфейсов под свои платформы. Поэтому в CSS
+стоит системный шрифт: на iPhone, iPad и Mac это настоящий SF Pro, на Android —
+Roboto, на Windows — Segoe UI. Ноль килобайт на шрифты и никаких проблем с лицензией.
+
+Метрики взяты с apple.com: текст 17px с межстрочным 1.47 и трекингом −0.022em,
+заголовки весом 600 (не 700), трекинг сжимается по мере роста кегля.
 
 ---
 
@@ -29,6 +45,8 @@ Sayt to'liq statik — server, ma'lumotlar bazasi va internet aloqasi talab qili
 
 Откройте `index.html` двойным кликом. Всё работает, включая поиск —
 данные подключены обычным `<script>`, а не запросом к серверу.
+
+Чтобы посмотреть тёмную тему, переключите оформление в системных настройках.
 
 ---
 
@@ -38,49 +56,44 @@ Sayt to'liq statik — server, ma'lumotlar bazasi va internet aloqasi talab qili
 
 ### 1. Создать репозиторий
 
-1. Зайдите на [github.com](https://github.com), войдите (или зарегистрируйтесь).
+1. Зайдите на [github.com](https://github.com), войдите.
 2. Справа сверху **+** → **New repository**.
 3. Repository name: `ios-resurslar`
-4. Отметьте **Public**. (Для Pages на бесплатном тарифе репозиторий должен быть публичным.)
+4. Отметьте **Public** — для Pages на бесплатном тарифе это обязательно.
 5. **Create repository**.
 
 ### 2. Загрузить файлы
 
 1. На странице пустого репозитория нажмите **uploading an existing file**.
-2. Откройте эту папку (`sayt`) в Finder, выделите **всё содержимое** —
-   `index.html`, все `hafta-*.html`, папки `assets` и `data`, — и перетащите в окно браузера.
+2. Откройте эту папку (`sayt`) в Finder, выделите **всё содержимое** и перетащите в браузер.
 
    > Перетаскивайте **содержимое** папки, а не саму папку `sayt`.
    > Иначе адрес станет `…/sayt/index.html` вместо `…/index.html`.
+
+   > Finder по умолчанию скрывает `.nojekyll`. Показать скрытые файлы: **Cmd + Shift + .**
 
 3. Внизу нажмите **Commit changes**.
 
 ### 3. Включить Pages
 
-1. Вкладка **Settings** (сверху в репозитории).
-2. Слева в меню — **Pages**.
-3. Source: **Deploy from a branch**.
-4. Branch: **main**, папка: **/ (root)** → **Save**.
-5. Подождите 1–2 минуты и обновите страницу. Вверху появится адрес:
+1. **Settings** → слева **Pages**.
+2. Source: **Deploy from a branch**, Branch: **main**, папка **/ (root)** → **Save**.
+3. Через 1–2 минуты обновите страницу — вверху появится адрес:
 
 ```
 https://ВАШ-ЛОГИН.github.io/ios-resurslar/
 ```
 
-Этот адрес можно давать студентам. Он открывается на телефоне и на компьютере.
-
 ---
 
 ## Обновить сайт после изменений в таблице
 
-Сайт собирается из `iOS-Kurs-Resurslar.xlsx` скриптом `build_site.py`.
-Порядок такой:
-
-1. Поправить `.xlsx`
-2. Запустить `python3 build_site.py` — папка `sayt` пересоберётся заново
+1. Поправить `iOS-Kurs-Resurslar.xlsx` (лежит уровнем выше)
+2. Запустить `python3 build_site.py`
 3. На GitHub: **Add file** → **Upload files** → перетащить изменённые файлы → **Commit**
 
 Вручную HTML править не нужно — при следующей сборке правки затрутся.
+Генератор не трогает `.nojekyll`, `README.md`, `PUSH.command`, `CNAME` и папку `.git`.
 
 ---
 

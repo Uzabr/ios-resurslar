@@ -1,11 +1,9 @@
 
-/* Shared behaviour: filter chips and the search page.
-   No framework, no build step - the whole point is that a student on a slow
-   connection gets the list, not a loading spinner. */
+/* Filter chips and the search page. No framework and no build step: the pages
+   are readable before any of this runs, which is the point. */
 (function () {
   'use strict';
 
-  /* ---- filter chips (week pages) ---------------------------------- */
   var groups = {};
   document.querySelectorAll('.chip[data-g]').forEach(function (c) {
     (groups[c.dataset.g] = groups[c.dataset.g] || []).push(c);
@@ -25,30 +23,28 @@
   }
 
   function apply() {
-    var lang = active('lang'), fresh = active('fresh');
-    var shown = 0;
+    var lang = active('lang'), fresh = active('fresh'), shown = 0;
     document.querySelectorAll('a.res').forEach(function (r) {
       var ok = (!lang || r.dataset.lang === lang) &&
                (!fresh || r.dataset.fresh === fresh);
       r.classList.toggle('hide', !ok);
       if (ok) shown++;
     });
-    /* hide a lesson block that has nothing left to show */
     document.querySelectorAll('.lesson').forEach(function (b) {
-      var any = b.querySelectorAll('a.res:not(.hide)').length;
-      b.classList.toggle('hide', any === 0);
+      b.classList.toggle('hide', b.querySelectorAll('a.res:not(.hide)').length === 0);
     });
     var c = document.getElementById('count');
     if (c) c.textContent = shown + ' ta resurs';
   }
   if (Object.keys(groups).length) apply();
 
-  /* ---- search page ------------------------------------------------- */
+  /* ---- search ---- */
   var box = document.getElementById('q');
   if (!box) return;
   var out = document.getElementById('out');
   var cnt = document.getElementById('count');
   var DATA = null;
+  var DOT = { '\u{1F7E2}': 'st-g', '\u{1F7E1}': 'st-y', '\u{1F534}': 'st-r' };
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
@@ -67,7 +63,7 @@
     if (!DATA) return;
     if (q.length < 2) {
       out.innerHTML = '<div class="empty">Kamida 2 ta harf yozing.<br>' +
-        'Masalan: <b>concurrency</b>, <b>WWDC</b>, <b>SwiftData</b>, <b>optional</b>.</div>';
+        'Masalan: concurrency, WWDC, SwiftData, optional.</div>';
       cnt.textContent = '';
       return;
     }
@@ -83,35 +79,31 @@
         'Boshqa so\u2018z bilan urinib ko\u2018ring.</div>';
       return;
     }
-    out.innerHTML = hits.map(function (r) {
-      var where = r.w ? '<span class="badge">' + esc(r.w) + '</span>' : '';
+    out.innerHTML = '<div class="lesson"><div class="bd">' + hits.map(function (r) {
+      var meta = [esc(r.k), esc(r.g)];
+      if (r.p === 'Pullik') meta.push('Pullik');
+      if (r.w) meta.push(esc(r.w));
+      if (r.n) meta.push(hi(r.n, q));
       return '<a class="res" href="' + esc(r.u) + '" target="_blank" rel="noopener">' +
-        '<span class="dot">' + r.f + '</span><span class="rt">' +
+        '<span class="st ' + (DOT[r.f] || '') + '"></span><span class="rt">' +
         '<span class="rn">' + hi(r.t, q) + '</span>' +
-        '<span class="rd">' + esc(r.k) + ' \u00b7 ' + esc(r.g) +
-        (r.p === 'Pullik' ? ' \u00b7 <b style="color:var(--amber)">Pullik</b>' : '') +
-        (r.n ? ' \u00b7 ' + hi(r.n, q) : '') + '</span>' +
-        (r.d ? '<span class="rd" style="margin-top:5px">' + where + '</span>' : '') +
-        '</span></a>';
-    }).join('');
+        '<span class="rd">' + meta.join(' \u00b7 ') + '</span></span>' +
+        '<span class="go">\u203a</span></a>';
+    }).join('') + '</div></div>';
   }
 
   var timer;
-  function onInput() {
+  box.addEventListener('input', function () {
     clearTimeout(timer);
     timer = setTimeout(function () {
       var q = box.value.trim().toLowerCase();
       render(q);
       try {
         history.replaceState(null, '', q ? '?q=' + encodeURIComponent(q) : location.pathname);
-      } catch (e) { /* file:// - no history API, harmless */ }
+      } catch (e) { /* file:// has no history API - harmless */ }
     }, 120);
-  }
-  box.addEventListener('input', onInput);
+  });
 
-  /* The index arrives as a plain <script> (data/qidiruv.js), not fetch().
-     A script tag is not subject to the file:// origin rules, so the search
-     works identically whether the site is hosted or opened from a folder. */
   if (window.QIDIRUV) {
     DATA = window.QIDIRUV;
     var pre = new URLSearchParams(location.search).get('q') || '';
